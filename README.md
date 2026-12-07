@@ -1,52 +1,71 @@
-# Triumph Ndlovu's Portfolio Website
-![Untitled](https://github.com/user-attachments/assets/66880e22-c757-4339-866a-499ca10e703c)
+# Triumph Ndlovu's Portfolio
 
-This is the codebase for my personal portfolio website — a retro-themed, single-page site built with Next.js and Tailwind CSS. It showcases my projects, technical skills, and blog posts while offering an easy way for potential clients and employers to contact me.
-
-## Tech Stack
-
-- **Framework:** Next.js 15
-- **Styling:** Tailwind CSS
-- **Language:** TypeScript
-- **Image Hosting:** Cloudinary
-- **Content:** Markdown for blog posts
+My personal portfolio, built as a desktop that works like a Mac. Explore my projects, skills, resume and blog the way you'd explore a real computer.
 
 ## Features
 
-- **About Section:** Styled like a terminal prompt with my image.
-- **Projects Section:** Displays my work with images and descriptions.
-- **Skills Section:** Categorized and animated horizontal scrolling.
-- **Resume Section:** Embedded PDF with download option.
-- **Blog Section:** Markdown-based with dynamic routing and gray-matter parsing.
-- **Retro Theme:** Inspired by old-school operating systems, complete with a taskbar and start button.
-- **Game:** There is a fun litle game you can go and play
+- **Mac-style desktop:** boot screen, lock screen, menu bar with working menus, a Dock with magnification, Launchpad, desktop icons with rubber-band selection, and right-click menus.
+- **Real windows:** drag, resize from any edge, zoom, minimise into the Dock, and focus/stacking.
+- **Spotlight (⌘K / Ctrl K):** search apps, projects, skills, blog posts and actions, with a preview pane and a built-in calculator.
+- **Control Center and Notification Center:** dark mode, Focus, Night Shift, brightness, volume and wallpaper, plus clock, calendar, GitHub and project widgets.
+- **System Settings:** light, dark or auto appearance, nine accent colours, dynamic wallpapers, and Dock and display options (saved in localStorage).
+- **Apps:**
+  - About Me
+  - Projects (Finder-style, with filters, tags, list view and Quick Look)
+  - Skills
+  - Resume (document view plus PDF)
+  - Blog (browser-style Markdown reader)
+  - Contact (Mail-style form)
+  - Terminal (zsh-style, with `help`, `ls`, `cd`, `cat`, `open`, `neofetch` and more)
+  - Welcome notes
+  - Whack-a-Frog
+  - Trash
+- **Deep links:** `/?open=projects`, `/?open=resume`, `/?open=contact`… skip the lock screen and open an app straight away.
 
-## How to Run Locally
+Design tokens such as colours, the type scale and control sizes follow Apple's macOS Human Interface Guidelines. The wallpapers are original SVG artwork. SF Pro is used on Apple devices, and Inter is the fallback elsewhere.
 
-1. Clone the repo:
-   ```bash
-   git clone https://github.com/TriumphNdlovu/triumph-portfolio.git
-   ```
-2. Navigate to the project folder:
-   ```bash
-   cd triumph-portfolio
-   ```
-3. Install dependencies:
-   ```bash
-   npm install
-   ```
-4. Run the development server:
-   ```bash
-   npm run dev
-   ```
-5. Open [http://localhost:3000](http://localhost:3000) in your browser.
+## Tech stack
 
+- **Framework:** Next.js 15 (App Router), React 19, TypeScript
+- **Styling:** Tailwind CSS with CSS-variable design tokens
+- **Content:** Markdown blog posts in `src/posts` (parsed with gray-matter and marked)
+- **Email:** Nodemailer via `/api/sendMail`
+
+## Project structure
+
+```
+src/
+  app/            Next.js layout, page, global styles and API routes
+  os/
+    data.ts       all portfolio content (profile, projects, experience, skills…)
+    appMeta.ts    app registry (names, window sizes, Dock order)
+    store.tsx     window manager, settings, notifications
+    system/       menu bar, Dock, windows, Spotlight, panels, lock/boot screens
+    apps/         one file per app
+    ui.tsx        shared macOS-style controls
+  posts/          blog posts (Markdown)
+public/wallpapers original dynamic wallpapers (light + dark)
+```
+
+To update content, edit `src/os/data.ts`. To add a blog post, drop a Markdown file with `title`, `date`, `author` and `description` front matter into `src/posts`.
+
+## Run locally
+
+```bash
+git clone https://github.com/TriumphNdlovu/triumph-portfolio.git
+cd triumph-portfolio
+npm install
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+The contact form needs `EMAIL_USER` and `EMAIL_PASS` (a Gmail app password) in `.env.local`.
 
 ## Deployment
 
-This project is optimized for deployment on Vercel.
+Optimised for deployment on Vercel.
 
 ## Contact
 
-For any website inquiries or collaboration opportunities, reach out to me at [realtriumphndlovu@gmail.com](mailto\:realtriumphndlovu@gmail.com).
-
+For website enquiries or collaboration, email me at [realtriumphndlovu@gmail.com](mailto:realtriumphndlovu@gmail.com).

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1200" viewBox="0 0 1920 1200" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <filter id="b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="110"/></filter>
+    <linearGradient id="sw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect width="1920" height="1200" fill="#f7efe6"/>
+  <g filter="url(#b)">
+    <ellipse cx="420" cy="300" rx="520" ry="360" fill="#ffb27a"/>
+    <ellipse cx="1500" cy="260" rx="520" ry="380" fill="#ff8fb4"/>
+    <ellipse cx="1100" cy="820" rx="640" ry="380" fill="#9a7bff"/>
+    <ellipse cx="300" cy="960" rx="480" ry="300" fill="#ffd27a"/>
+    <ellipse cx="900" cy="420" rx="380" ry="260" fill="#ff7a6b" opacity=".75"/>
+  </g>
+  <path d="M-100 820 C 300 560 760 700 1100 520 C 1420 350 1700 380 2020 240 L2020 360 C 1700 520 1440 500 1120 680 C 780 870 340 760 -100 980 Z" fill="url(#sw)"/>
+  <path d="M-100 1080 C 420 820 860 980 1260 780 C 1560 630 1800 660 2020 560 L2020 640 C 1800 760 1560 740 1280 880 C 880 1080 420 960 -100 1200 Z" fill="#ffffff" opacity=".22"/>
+</svg>

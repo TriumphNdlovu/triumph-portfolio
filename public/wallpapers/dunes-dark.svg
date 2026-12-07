@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1200" viewBox="0 0 1920 1200" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#120d2a"/><stop offset="1" stop-color="#3d2652"/></linearGradient>
+    <radialGradient id="moon" cx="0.3" cy="0.42" r="0.1"><stop offset="0" stop-color="#f4e6ff" stop-opacity=".9"/><stop offset="0.35" stop-color="#d9c2f2" stop-opacity=".5"/><stop offset="1" stop-color="#d9c2f2" stop-opacity="0"/></radialGradient>
+    <linearGradient id="d1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a3568"/><stop offset="1" stop-color="#46285a"/></linearGradient>
+    <linearGradient id="d2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#47295b"/><stop offset="1" stop-color="#361e4b"/></linearGradient>
+    <linearGradient id="d3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#341d49"/><stop offset="1" stop-color="#26143a"/></linearGradient>
+    <linearGradient id="d4" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22123a"/><stop offset="1" stop-color="#170b28"/></linearGradient>
+  </defs>
+  <rect width="1920" height="1200" fill="url(#sky)"/>
+  <rect width="1920" height="1200" fill="url(#moon)"/>
+  <path d="M0 700 C 360 600 640 560 980 640 C 1280 710 1560 600 1920 560 L1920 1200 L0 1200 Z" fill="url(#d1)"/>
+  <path d="M0 800 C 300 720 620 760 900 820 C 1240 890 1500 720 1920 700 L1920 1200 L0 1200 Z" fill="url(#d2)"/>
+  <path d="M0 960 C 420 820 760 880 1080 930 C 1380 980 1660 860 1920 860 L1920 1200 L0 1200 Z" fill="url(#d3)"/>
+  <path d="M0 1080 C 380 1000 760 1040 1100 1070 C 1440 1100 1700 1020 1920 1000 L1920 1200 L0 1200 Z" fill="url(#d4)"/>
+</svg>
