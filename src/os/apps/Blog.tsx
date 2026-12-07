@@ -6,7 +6,7 @@ import { IoChevronBack, IoChevronForward, IoLockClosed, IoLogoGithub, IoLogoLink
 import { PROFILE } from "../data";
 import { openExternal, useOS, useWindow } from "../store";
 import AppIcon from "../system/AppIcon";
-import { TRAFFIC_INSET } from "../ui";
+import { PhoneBackButton, useControlsInset } from "../ui";
 
 type Page = { post: string | null };
 
@@ -74,12 +74,15 @@ export default function Blog() {
       ),
       run: () => openExternal(PROFILE.links.linkedin),
     },
-    { label: "Projects", sub: "On this Mac", icon: <AppIcon id="projects" size={56} />, run: () => os.openApp("projects") },
+    { label: "Projects", sub: os.isMobile ? "On this iPhone" : "On this Mac", icon: <AppIcon id="projects" size={56} />, run: () => os.openApp("projects") },
   ];
+
+  const inset = useControlsInset();
 
   return (
     <div className="flex h-full flex-col bg-content">
-      <div data-drag className="flex h-[52px] shrink-0 items-center gap-2 border-b border-separator bg-toolbar pr-3" style={{ paddingLeft: TRAFFIC_INSET }}>
+      <div data-drag className="flex h-[52px] shrink-0 items-center gap-2 border-b border-separator bg-toolbar pr-3" style={{ paddingLeft: inset }}>
+        <PhoneBackButton className="-ml-[46px] mr-1" />
         <div className="flex">
           <button type="button" className="tb-btn !min-w-[28px]" aria-label="Back" disabled={index === 0} onClick={() => setIndex(index - 1)}>
             <IoChevronBack />

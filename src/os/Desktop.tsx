@@ -12,6 +12,7 @@ import { ControlCenter, NotificationCenter, Toasts } from "./system/Panels";
 import { BootScreen, DisplayFilters, LockScreen, OffScreen, SleepScreen, Wallpaper } from "./system/Screens";
 import { Launchpad, Spotlight } from "./system/Spotlight";
 import Window from "./system/Window";
+import Phone from "./phone/Phone";
 
 function useShortcuts() {
   const os = useOS();
@@ -63,6 +64,12 @@ function useShortcuts() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [phase, focusedId, setOverlay, toggleOverlay, closeApp, minimizeApp, openApp, setPhase]);
+}
+
+/** Phones get the iOS version; everything else gets the Mac. */
+function Root() {
+  const { isMobile } = useOS();
+  return isMobile ? <Phone /> : <Shell />;
 }
 
 function Shell() {
@@ -118,7 +125,7 @@ export default function Desktop() {
   return (
     <OSProvider>
       <ContextMenuProvider>
-        <Shell />
+        <Root />
       </ContextMenuProvider>
     </OSProvider>
   );

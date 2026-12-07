@@ -28,6 +28,19 @@ export const PROFILE = {
   ],
 };
 
+/** Résumé file in /public, used by every download button. */
+export const RESUME_PDF = "/resume.pdf";
+export const RESUME_FILENAME = "Triumph-Ndlovu-Resume.pdf";
+
+/** "Now" widget on the desktop and the phone home screen. Keep it current. */
+export const NOW = {
+  headline: "Building life insurance systems",
+  detail: "Core business logic, production fixes and upgrades for Sanlam's Individual Life & Risk division at MIP Holdings.",
+  exploring: ["Next.js", "Node.js", "Tailwind CSS", "Java"],
+  city: "Pretoria",
+  timeZone: "Africa/Johannesburg",
+};
+
 export type ProjectKind = "Web App" | "Mobile App" | "Desktop App" | "Website";
 
 export interface Project {

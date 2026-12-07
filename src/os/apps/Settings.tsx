@@ -6,7 +6,7 @@ import { MdOutlineDock } from "react-icons/md";
 import { PROFILE } from "../data";
 import { ACCENTS, type AccentId, type Appearance, openExternal, useOS, useWindow } from "../store";
 import { WALLPAPERS, wallpaperCss } from "../wallpapers";
-import { Group, IconBadge, Row, SearchField, Sidebar, Slider, Switch, ToolbarTitle } from "../ui";
+import { Group, IconBadge, Row, SearchField, Sidebar, Slider, Switch, ToolbarTitle, useChrome } from "../ui";
 
 type PaneId = "general" | "appearance" | "dock" | "displays" | "wallpaper" | "sound" | "focus";
 
@@ -56,12 +56,19 @@ export default function Settings() {
   const [pane, setPane] = useState<PaneId>(((args?.pane as PaneId) ?? "appearance") as PaneId);
   const [hist, setHist] = useState<PaneId[]>([]);
   const [q, setQ] = useState("");
+  // Phone: iOS-style list of panes, then the pane full screen.
+  const { phone } = useChrome();
+  const [list, setList] = useState(!args?.pane);
 
   useEffect(() => {
-    if (typeof args?.pane === "string" && PANES.some((p) => p.id === args.pane)) setPane(args.pane as PaneId);
+    if (typeof args?.pane === "string" && PANES.some((p) => p.id === args.pane)) {
+      setPane(args.pane as PaneId);
+      setList(false);
+    }
   }, [argsKey, args]);
 
   const go = (p: PaneId) => {
+    setList(false);
     if (p === pane) return;
     setHist((h) => [...h, pane]);
     setPane(p);
@@ -78,7 +85,8 @@ export default function Settings() {
 
   return (
     <div className="flex h-full">
-      <Sidebar width={215}>
+      {(!phone || list) && (
+      <Sidebar width={phone ? "100%" : 215}>
         <SearchField value={q} onChange={setQ} className="mb-3" />
         <button type="button" onClick={() => os.openApp("about")} className="mb-3 flex items-center gap-[10px] rounded-[8px] px-2 py-[6px] text-left hover:bg-fill">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -93,7 +101,7 @@ export default function Settings() {
             key={p.id}
             type="button"
             onClick={() => go(p.id)}
-            data-selected={pane === p.id ? "true" : "false"}
+            data-selected={pane === p.id && !phone ? "true" : "false"}
             className="side-item accent-select mb-[2px] w-full text-left"
           >
             <IconBadge color={p.color}>{p.icon}</IconBadge>
@@ -102,9 +110,17 @@ export default function Settings() {
         ))}
         {panes.length === 0 && <div className="px-2 py-4 text-center text-mac-callout text-label-3">No Results</div>}
       </Sidebar>
+      )}
 
+      {(!phone || !list) && (
       <div className="flex min-w-0 flex-1 flex-col bg-window">
         <div data-drag className="flex h-[52px] shrink-0 items-center gap-1 px-3">
+          {phone ? (
+            <button type="button" aria-label="Back" onClick={() => setList(true)} className="glass-strong ios-press mr-1 flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full">
+              <IoChevronBack size={20} className="-ml-[2px]" />
+            </button>
+          ) : (
+          <>
           <button
             type="button"
             className="tb-btn !min-w-[26px]"
@@ -120,6 +136,8 @@ export default function Settings() {
           <span className="tb-btn !min-w-[26px] opacity-35" aria-hidden>
             <IoChevronForward />
           </span>
+          </>
+          )}
           <ToolbarTitle title={current.label} />
         </div>
 
@@ -247,6 +265,11 @@ export default function Settings() {
                   <Switch checked={settings.showDesktopIcons} onChange={(v) => updateSettings({ showDesktopIcons: v })} label="Show desktop items" />
                 </Row>
               </Group>
+              <Group title="Widgets" footer="Widgets turn monochrome while an app is in front, like macOS Sonoma. They need a window at least 1000 pixels wide.">
+                <Row label="Show widgets on Desktop">
+                  <Switch checked={settings.showWidgets} onChange={(v) => updateSettings({ showWidgets: v })} label="Show widgets" />
+                </Row>
+              </Group>
             </>
           )}
 
@@ -354,6 +377,7 @@ export default function Settings() {
           )}
         </div>
       </div>
+      )}
     </div>
   );
 }

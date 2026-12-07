@@ -3,8 +3,8 @@
 import { useRef, useState } from "react";
 import { IoAddOutline, IoDownloadOutline, IoOpenOutline, IoRemoveOutline } from "react-icons/io5";
 import { TbLayoutSidebar } from "react-icons/tb";
-import { CERTIFICATES, EDUCATION, EXPERIENCE, PROFILE, SKILLS, SOFT_SKILLS } from "../data";
-import { Segmented, Toolbar, ToolbarTitle } from "../ui";
+import { CERTIFICATES, EDUCATION, EXPERIENCE, PROFILE, RESUME_FILENAME, RESUME_PDF, SKILLS, SOFT_SKILLS } from "../data";
+import { Segmented, Toolbar, ToolbarTitle, useChrome } from "../ui";
 
 const SECTIONS = [
   { id: "summary", label: "Summary" },
@@ -25,7 +25,9 @@ function H({ id, children }: { id: string; children: React.ReactNode }) {
 export default function Resume() {
   const [mode, setMode] = useState<"doc" | "pdf">("doc");
   const [zoom, setZoom] = useState(1);
-  const [sidebar, setSidebar] = useState(true);
+  // Phone: no thumbnail sidebar, zoom or embedded PDF (mobile browsers can't show one inline)
+  const { phone } = useChrome();
+  const [sidebar, setSidebar] = useState(!phone);
   const [active, setActive] = useState("summary");
   const scroller = useRef<HTMLDivElement>(null);
 
@@ -38,11 +40,15 @@ export default function Resume() {
   return (
     <div className="flex h-full flex-col bg-window">
       <Toolbar inset>
-        <button type="button" className="tb-btn" aria-label="Toggle sidebar" data-on={sidebar && mode === "doc"} disabled={mode === "pdf"} onClick={() => setSidebar((s) => !s)}>
-          <TbLayoutSidebar />
-        </button>
+        {!phone && (
+          <button type="button" className="tb-btn" aria-label="Toggle sidebar" data-on={sidebar && mode === "doc"} disabled={mode === "pdf"} onClick={() => setSidebar((s) => !s)}>
+            <TbLayoutSidebar />
+          </button>
+        )}
         <ToolbarTitle title="Resume.pdf" subtitle={PROFILE.name} />
         <div className="ml-auto flex items-center gap-1">
+          {!phone && (
+          <>
           <Segmented
             value={mode}
             onChange={setMode}
@@ -57,17 +63,19 @@ export default function Resume() {
           <button type="button" className="tb-btn" aria-label="Zoom in" disabled={mode === "pdf" || zoom >= 1.5} onClick={() => setZoom((z) => +(z + 0.1).toFixed(1))}>
             <IoAddOutline />
           </button>
-          <a className="tb-btn" href="/resume.pdf" target="_blank" rel="noreferrer" aria-label="Open PDF in new tab" title="Open in new tab">
+          </>
+          )}
+          <a className="tb-btn" href={RESUME_PDF} target="_blank" rel="noreferrer" aria-label="Open PDF in new tab" title="Open in new tab">
             <IoOpenOutline />
           </a>
-          <a className="tb-btn" href="/resume.pdf" download="Triumph-Ndlovu-Resume.pdf" aria-label="Download PDF" title="Download">
+          <a className="tb-btn" href={RESUME_PDF} download={RESUME_FILENAME} aria-label="Download PDF" title="Download">
             <IoDownloadOutline />
           </a>
         </div>
       </Toolbar>
 
       {mode === "pdf" ? (
-        <iframe src="/resume.pdf#view=FitH" title="Resume PDF" className="h-full w-full flex-1 border-0 bg-[#525659]" />
+        <iframe src={`${RESUME_PDF}#view=FitH`} title="Resume PDF" className="h-full w-full flex-1 border-0 bg-[#525659]" />
       ) : (
         <div className="flex min-h-0 flex-1">
           {sidebar && (
@@ -89,9 +97,9 @@ export default function Resume() {
             </nav>
           )}
 
-          <div ref={scroller} className="mac-scroll flex-1 bg-window p-6">
+          <div ref={scroller} className={`mac-scroll flex-1 bg-window ${phone ? "p-3" : "p-6"}`}>
             <article
-              className="mx-auto bg-white px-12 py-11 text-[#1d1d1f] shadow-[0_2px_12px_rgba(0,0,0,0.3)] select-text"
+              className={`mx-auto bg-white ${phone ? "px-5 py-6" : "px-12 py-11"} text-[#1d1d1f] shadow-[0_2px_12px_rgba(0,0,0,0.3)] select-text`}
               style={{ width: "100%", maxWidth: 720, zoom }}
             >
               <header>

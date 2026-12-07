@@ -1,10 +1,42 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { IoSearch, IoCloseCircle } from "react-icons/io5";
+import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { IoChevronBack, IoSearch, IoCloseCircle } from "react-icons/io5";
 
 /** Space reserved for the traffic lights at the left of a title bar / toolbar. */
 export const TRAFFIC_INSET = 78;
+
+/**
+ * How the current app is presented. On the phone there are no traffic lights,
+ * so toolbars drop their inset and show an iOS back button that goes home.
+ */
+export const ChromeContext = createContext<{ phone: boolean; goHome?: () => void; title?: string }>({ phone: false });
+
+export function useChrome() {
+  return useContext(ChromeContext);
+}
+
+/** Space to leave for the window controls: traffic lights on the Mac, the back button on the phone. */
+export function useControlsInset() {
+  return useChrome().phone ? 56 : TRAFFIC_INSET;
+}
+
+/** iOS 27 Liquid Glass back button (phone only). */
+export function PhoneBackButton({ className = "" }: { className?: string }) {
+  const { phone, goHome } = useChrome();
+  if (!phone) return null;
+  return (
+    <button
+      type="button"
+      aria-label="Home"
+      onClick={goHome}
+      className={`glass-strong ios-press flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full ${className}`}
+      data-no-drag
+    >
+      <IoChevronBack size={20} className="-ml-[2px]" />
+    </button>
+  );
+}
 
 /** 52px unified toolbar. `data-drag` makes it a window drag region. */
 export function Toolbar({
@@ -18,12 +50,14 @@ export function Toolbar({
   className?: string;
   style?: CSSProperties;
 }) {
+  const { phone } = useChrome();
   return (
     <div
       data-drag
       className={`flex h-[52px] shrink-0 items-center gap-2 border-b border-separator bg-toolbar pr-3 ${className}`}
-      style={{ paddingLeft: inset ? TRAFFIC_INSET : 12, ...style }}
+      style={{ paddingLeft: phone ? 10 : inset ? TRAFFIC_INSET : 12, ...style }}
     >
+      {phone && inset && <PhoneBackButton />}
       {children}
     </div>
   );
@@ -41,22 +75,28 @@ export function ToolbarTitle({ title, subtitle }: { title: string; subtitle?: st
 
 /** Classic 28px title bar with a centred title. */
 export function TitleBar({ title, className = "", children }: { title: string; className?: string; children?: ReactNode }) {
+  const { phone } = useChrome();
   return (
-    <div data-drag className={`relative flex h-[28px] shrink-0 items-center justify-center ${className}`}>
-      <span className="win-title truncate px-20 text-mac-body font-semibold text-label">{title}</span>
+    <div data-drag className={`relative flex ${phone ? "h-[48px]" : "h-[28px]"} shrink-0 items-center justify-center ${className}`}>
+      {phone && <PhoneBackButton className="absolute left-[8px] top-[6px]" />}
+      <span className={`win-title truncate px-20 font-semibold text-label ${phone ? "text-[17px]" : "text-mac-body"}`}>{title}</span>
       {children}
     </div>
   );
 }
 
 /** Full-height translucent sidebar. Leaves room at the top for the traffic lights. */
-export function Sidebar({ children, width = 200, className = "" }: { children: ReactNode; width?: number; className?: string }) {
+export function Sidebar({ children, width = 200, className = "" }: { children: ReactNode; width?: number | string; className?: string }) {
+  const { phone, title } = useChrome();
   return (
     <aside
       className={`material-sidebar mac-scroll flex shrink-0 flex-col border-r border-separator px-[10px] pb-3 ${className}`}
       style={{ width }}
     >
-      <div data-drag className="h-[52px] shrink-0" />
+      <div data-drag className="flex h-[52px] shrink-0 items-center">
+        <PhoneBackButton />
+      </div>
+      {phone && title && <h1 className="mb-[10px] px-[6px] font-display text-[34px] font-bold leading-[41px] tracking-[0.4px] text-label">{title}</h1>}
       {children}
     </aside>
   );

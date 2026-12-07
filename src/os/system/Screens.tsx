@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { FaFrog } from "react-icons/fa";
 import { IoArrowForwardCircleOutline, IoPower } from "react-icons/io5";
-import { PROFILE } from "../data";
+import { PROFILE, RESUME_PDF } from "../data";
 import { useNow, useOS } from "../store";
 import { wallpaperCss } from "../wallpapers";
+import { downloadResume } from "./Widgets";
 
 /** Wallpaper with a cross-fade whenever it (or the appearance) changes. */
 export function Wallpaper() {
@@ -134,6 +135,27 @@ export function LockScreen() {
           </button>
         </form>
         <div className="mt-3 text-mac-callout opacity-80">Press Enter or click anywhere to log in as Guest</div>
+        {/* Shortcut for visitors who only need the résumé */}
+        <div className="mt-6 flex items-center gap-2 text-mac-callout">
+          <span className="opacity-70">Just here for the résumé?</span>
+          <button
+            type="button"
+            onClick={downloadResume}
+            className="rounded-full px-3 py-[3px] font-medium transition-colors hover:bg-white/30"
+            style={{ background: "rgba(255,255,255,0.18)", backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)" }}
+          >
+            Download PDF
+          </button>
+          <a
+            href={RESUME_PDF}
+            target="_blank"
+            rel="noreferrer"
+            className="rounded-full px-3 py-[3px] font-medium transition-colors hover:bg-white/30"
+            style={{ background: "rgba(255,255,255,0.18)", backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)" }}
+          >
+            View
+          </a>
+        </div>
       </div>
     </div>
   );

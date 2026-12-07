@@ -5,6 +5,7 @@ import { IoLogoGithub } from "react-icons/io5";
 import { PROFILE } from "../data";
 import { openExternal, useOS } from "../store";
 import { useContextMenu, type MenuEntry } from "./Menu";
+import { DesktopWidgets } from "./Widgets";
 
 export function FolderIcon({ size = 64 }: { size?: number }) {
   return (
@@ -92,6 +93,10 @@ export default function DesktopIcons() {
       label: os.settings.showDesktopIcons ? "Hide Desktop Icons" : "Show Desktop Icons",
       action: () => os.updateSettings({ showDesktopIcons: !os.settings.showDesktopIcons }),
     },
+    {
+      label: os.settings.showWidgets ? "Hide Widgets" : "Show Widgets",
+      action: () => os.updateSettings({ showWidgets: !os.settings.showWidgets }),
+    },
   ];
 
   /** Rubber-band selection on the empty desktop. */
@@ -137,6 +142,7 @@ export default function DesktopIcons() {
         if (e.target === e.currentTarget) openMenu(e.clientX, e.clientY, desktopMenu);
       }}
     >
+      <DesktopWidgets />
       {os.settings.showDesktopIcons && (
         <div className="pointer-events-none absolute right-[10px] top-[10px] flex flex-col items-center gap-[6px]">
           {items.map((it) => {

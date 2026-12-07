@@ -5,6 +5,9 @@ My personal portfolio, built as a desktop that works like a Mac. Explore my proj
 ## Features
 
 - **Mac-style desktop:** boot screen, lock screen, menu bar with working menus, a Dock with magnification, Launchpad, desktop icons with rubber-band selection, and right-click menus.
+- **iPhone version on phones:** an iOS 27–style Liquid Glass home screen with widgets, a swipe-up lock screen, Control Center, notification banners and full-screen apps. The browser back button closes the open app.
+- **Desktop widgets:** Now, Clock (Triumph's local time), Latest Post and a live GitHub contributions graph. Like macOS Sonoma, they turn monochrome while an app is in front. Toggle them in System Settings → Desktop & Dock.
+- **Quick résumé access:** a Résumé menu in the menu bar, download links on the lock screen, and a résumé notification on the phone lock screen.
 - **Real windows:** drag, resize from any edge, zoom, minimise into the Dock, and focus/stacking.
 - **Spotlight (⌘K / Ctrl K):** search apps, projects, skills, blog posts and actions, with a preview pane and a built-in calculator.
 - **Control Center and Notification Center:** dark mode, Focus, Night Shift, brightness, volume and wallpaper, plus clock, calendar, GitHub and project widgets.
@@ -42,12 +45,13 @@ src/
     store.tsx     window manager, settings, notifications
     system/       menu bar, Dock, windows, Spotlight, panels, lock/boot screens
     apps/         one file per app
+    phone/        the iOS version shown on phones
     ui.tsx        shared macOS-style controls
   posts/          blog posts (Markdown)
 public/wallpapers original dynamic wallpapers (light + dark)
 ```
 
-To update content, edit `src/os/data.ts`. To add a blog post, drop a Markdown file with `title`, `date`, `author` and `description` front matter into `src/posts`.
+To update content, edit `src/os/data.ts` (the `NOW` block feeds the Now widget, `RESUME_PDF` the download buttons). To add a blog post, drop a Markdown file with `title`, `date`, `author` and `description` front matter into `src/posts`.
 
 ## Run locally
 

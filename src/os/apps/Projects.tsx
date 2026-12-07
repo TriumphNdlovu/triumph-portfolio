@@ -19,7 +19,7 @@ import {
 } from "react-icons/io5";
 import { PROFILE, PROJECTS, type Project } from "../data";
 import { openExternal, useWindow } from "../store";
-import { SearchField, Segmented, Sidebar, SidebarHeading, SidebarItem, ToolbarTitle, useWidth } from "../ui";
+import { PhoneBackButton, SearchField, Segmented, Sidebar, SidebarHeading, SidebarItem, ToolbarTitle, useControlsInset, useWidth } from "../ui";
 
 type Filter = { kind: "all" } | { kind: "type"; value: Project["kind"] | "AI" } | { kind: "tag"; value: string };
 
@@ -59,6 +59,7 @@ export default function Projects() {
   const [sel, setSel] = useState<string | null>(null);
   const [quickLook, setQuickLook] = useState<string | null>(null);
   const [rootRef, width] = useWidth<HTMLDivElement>();
+  const controlsInset = useControlsInset();
 
   const go = (f: Filter) => {
     const next = [...history.slice(0, hIndex + 1), f];
@@ -155,8 +156,9 @@ export default function Projects() {
         <div
           data-drag
           className="flex h-[52px] shrink-0 items-center gap-2 border-b border-separator bg-toolbar pr-3"
-          style={{ paddingLeft: narrow ? 78 : 8 }}
+          style={{ paddingLeft: narrow ? controlsInset : 8 }}
         >
+          {narrow && <PhoneBackButton className="-ml-[46px] mr-1" />}
           <div className={narrow ? "hidden" : "flex"}>
             <button
               type="button"

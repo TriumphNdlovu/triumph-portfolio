@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { IoChevronBack } from "react-icons/io5";
 import { FaJava } from "react-icons/fa";
 import {
   IoBrowsersOutline,
@@ -35,7 +36,7 @@ import {
   SiVercel,
 } from "react-icons/si";
 import { PROJECTS, SKILLS, SOFT_SKILLS, type Skill, type SkillCategory } from "../data";
-import { IconBadge, Row, SearchField, Sidebar, ToolbarTitle } from "../ui";
+import { IconBadge, Row, SearchField, Sidebar, ToolbarTitle, useChrome } from "../ui";
 
 const ICONS: Record<string, ReactNode> = {
   js: <SiJavascript />,
@@ -108,6 +109,9 @@ function SkillTile({ skill }: { skill: Skill }) {
 export default function Skills() {
   const [pane, setPane] = useState<Pane>("all");
   const [q, setQ] = useState("");
+  // Phone: iOS-style list of categories, then the category full screen.
+  const { phone } = useChrome();
+  const [list, setList] = useState(true);
   const query = q.trim().toLowerCase();
 
   const categories: SkillCategory[] = pane === "all" ? ["Frontend", "Backend", "Tools"] : pane === "soft" ? [] : [pane];
@@ -116,14 +120,18 @@ export default function Skills() {
 
   return (
     <div className="flex h-full">
-      <Sidebar width={210}>
+      {(!phone || list) && (
+      <Sidebar width={phone ? "100%" : 210}>
         <SearchField value={q} onChange={setQ} className="mb-3" />
         {PANES.map((p) => (
           <button
             key={p.id}
             type="button"
-            onClick={() => setPane(p.id)}
-            data-selected={pane === p.id ? "true" : "false"}
+            onClick={() => {
+              setPane(p.id);
+              setList(false);
+            }}
+            data-selected={pane === p.id && !phone ? "true" : "false"}
             className="side-item accent-select mb-[2px] w-full text-left"
           >
             <IconBadge color={p.color}>{p.icon}</IconBadge>
@@ -131,9 +139,16 @@ export default function Skills() {
           </button>
         ))}
       </Sidebar>
+      )}
 
+      {(!phone || !list) && (
       <div className="flex min-w-0 flex-1 flex-col bg-window">
-        <div data-drag className="flex h-[52px] shrink-0 items-center px-5">
+        <div data-drag className={`flex h-[52px] shrink-0 items-center ${phone ? "px-[10px]" : "px-5"}`}>
+          {phone && (
+            <button type="button" aria-label="Back" onClick={() => setList(true)} className="glass-strong ios-press mr-1 flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full">
+              <IoChevronBack size={20} className="-ml-[2px]" />
+            </button>
+          )}
           <ToolbarTitle title={current.label} />
         </div>
         <div className="mac-scroll flex-1 px-5 pb-6">
@@ -186,6 +201,7 @@ export default function Skills() {
           )}
         </div>
       </div>
+      )}
     </div>
   );
 }

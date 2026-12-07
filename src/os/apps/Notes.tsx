@@ -29,16 +29,18 @@ function useNotes(): Note[] {
     </button>
   );
 
+  const device = os.isMobile ? "iPhone" : "Mac";
+
   return [
     {
       id: "welcome",
-      title: "Welcome to my Mac 👋",
-      preview: "Hi, I'm Triumph. This portfolio is a little Mac…",
+      title: `Welcome to my ${device} 👋`,
+      preview: `Hi, I'm Triumph. This portfolio is a little ${device}…`,
       body: (
         <>
           <p>
-            Hi, I&apos;m <b>{PROFILE.name}</b> — a software engineer from South Africa. This portfolio works like a Mac, so
-            explore it the way you would explore a real one.
+            Hi, I&apos;m <b>{PROFILE.name}</b> — a software engineer from South Africa. This portfolio works like {os.isMobile ? "an" : "a"}{" "}
+            {device}, so explore it the way you would explore a real one.
           </p>
           <h3>Start here</h3>
           <ul>
@@ -46,7 +48,8 @@ function useNotes(): Note[] {
               <A app="about">About Me</A> — who I am and what I&apos;m working on.
             </li>
             <li>
-              <A app="projects">Projects</A> — things I&apos;ve built. Press <Kbd>Space</Kbd> to Quick Look one.
+              <A app="projects">Projects</A> — things I&apos;ve built.{" "}
+              {os.isMobile ? "Tap one for a closer look." : <>Press <Kbd>Space</Kbd> to Quick Look one.</>}
             </li>
             <li>
               <A app="resume">Resume</A> — experience, education and a downloadable PDF.

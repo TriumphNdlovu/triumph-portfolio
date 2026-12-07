@@ -2,12 +2,13 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { FaFrog } from "react-icons/fa";
-import { IoBatteryCharging, IoBatteryFull, IoBatteryHalf, IoSearch, IoWifi } from "react-icons/io5";
+import { IoBatteryCharging, IoBatteryFull, IoBatteryHalf, IoDocumentTextOutline, IoSearch, IoWifi } from "react-icons/io5";
 import { APP_META, type AppId } from "../appMeta";
-import { PROFILE } from "../data";
+import { PROFILE, RESUME_PDF } from "../data";
 import { openExternal, useNow, useOS } from "../store";
 import { wallpaperIsDark } from "../wallpapers";
 import { MenuList, type MenuEntry } from "./Menu";
+import { downloadResume } from "./Widgets";
 
 function ControlCenterGlyph() {
   return (
@@ -20,7 +21,7 @@ function ControlCenterGlyph() {
   );
 }
 
-function useBattery() {
+export function useBattery() {
   const [battery, setBattery] = useState<{ level: number; charging: boolean } | null>(null);
   useEffect(() => {
     const nav = navigator as Navigator & {
@@ -41,7 +42,7 @@ function useBattery() {
   return battery;
 }
 
-function useOnline() {
+export function useOnline() {
   const [online, setOnline] = useState(true);
   useEffect(() => {
     setOnline(navigator.onLine);
@@ -148,7 +149,7 @@ export default function MenuBar() {
         { separator: true },
         { label: "Close Window", shortcut: "⌥W", action: focusedId ? () => os.closeApp(focusedId) : undefined },
         { separator: true },
-        { label: "Download Resume (PDF)", action: () => window.open("/resume.pdf", "_blank") },
+        { label: "Download Résumé (PDF)", action: downloadResume },
       ],
     },
     {
@@ -271,6 +272,41 @@ export default function MenuBar() {
       <div className="ml-auto flex h-full items-center gap-[2px]">
         {!isMobile && (
           <>
+            {/* Menu bar extra for visitors who only want the résumé or a way to get in touch */}
+            <div className="relative">
+              <button
+                type="button"
+                className={`${statusBtn} gap-[5px]`}
+                style={{ background: open === "resume" ? hl : undefined }}
+                aria-label="Résumé and contact"
+                title="Résumé and contact"
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  setOpen((o) => (o === "resume" ? null : "resume"));
+                }}
+              >
+                <IoDocumentTextOutline size={15} />
+                <span className="text-mac-callout font-medium">Résumé</span>
+              </button>
+              {open === "resume" && (
+                <div className="absolute right-0 top-[25px]" style={{ color: "var(--label)", textShadow: "none" }}>
+                  <MenuList
+                    onDone={() => setOpen(null)}
+                    items={[
+                      { header: PROFILE.name },
+                      { label: "Download Résumé (PDF)", action: downloadResume },
+                      { label: "Open Résumé", action: () => os.openApp("resume") },
+                      { label: "Open PDF in New Tab", action: () => openExternal(RESUME_PDF) },
+                      { separator: true },
+                      { label: "Send a Message…", action: () => os.openApp("contact") },
+                      { label: `Email ${PROFILE.firstName}`, action: () => (window.location.href = `mailto:${PROFILE.email}`) },
+                      { label: "LinkedIn", action: () => openExternal(PROFILE.links.linkedin) },
+                      { label: "GitHub", action: () => openExternal(PROFILE.links.github) },
+                    ]}
+                  />
+                </div>
+              )}
+            </div>
             <div className="relative">
               <button
                 type="button"

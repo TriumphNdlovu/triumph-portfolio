@@ -16,6 +16,7 @@ import {
 import { APP_META, LAUNCHABLE, type AppId } from "../appMeta";
 import { PROFILE, PROJECTS, SKILLS } from "../data";
 import { openExternal, useOS } from "../store";
+import { downloadResume } from "./Widgets";
 import AppIcon from "./AppIcon";
 
 interface Result {
@@ -197,7 +198,7 @@ export function Spotlight() {
         icon: os.dark ? <IoSunny size={18} className="text-sys-yellow" /> : <IoMoon size={18} className="text-sys-indigo" />,
         run: () => os.updateSettings({ appearance: os.dark ? "light" : "dark" }),
       },
-      { title: "Download Resume (PDF)", keys: ["download", "resume", "cv", "pdf"], icon: <IoDownloadOutline size={18} className="text-sys-blue" />, run: () => window.open("/resume.pdf", "_blank") },
+      { title: "Download Resume (PDF)", keys: ["download", "resume", "cv", "pdf"], icon: <IoDownloadOutline size={18} className="text-sys-blue" />, run: downloadResume },
       { title: "Open GitHub Profile", keys: ["github", "code", "repos"], icon: <IoLogoGithub size={18} />, run: () => openExternal(PROFILE.links.github) },
       { title: "Open LinkedIn Profile", keys: ["linkedin", "hire", "connect"], icon: <IoLogoLinkedin size={18} className="text-[#0a66c2]" />, run: () => openExternal(PROFILE.links.linkedin) },
       { title: "Lock Screen", keys: ["lock", "sleep"], icon: <IoLockClosed size={18} />, run: () => os.setPhase("lock") },

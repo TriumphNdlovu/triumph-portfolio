@@ -46,6 +46,7 @@ export interface Settings {
   autohideDock: boolean;
   showIndicators: boolean;
   showDesktopIcons: boolean;
+  showWidgets: boolean;
   brightness: number;
   nightShift: boolean;
   volume: number;
@@ -62,6 +63,7 @@ export const DEFAULT_SETTINGS: Settings = {
   autohideDock: false,
   showIndicators: true,
   showDesktopIcons: true,
+  showWidgets: true,
   brightness: 100,
   nightShift: false,
   volume: 60,
@@ -71,6 +73,8 @@ export const DEFAULT_SETTINGS: Settings = {
 // v2: default appearance changed to dark (old saved settings had "auto" baked in)
 const SETTINGS_KEY = "tn-mac-settings-v2";
 const SESSION_KEY = "tn-mac-session";
+/** Set after the first login so returning visitors skip the boot animation. */
+const VISITED_KEY = "tn-mac-visited";
 
 /* ------------------------------------------------------------------ */
 /* Window manager                                                      */
@@ -316,9 +320,15 @@ export function OSProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<Settings>(readSettings);
   const [systemDark, setSystemDark] = useState(() => window.matchMedia("(prefers-color-scheme: dark)").matches);
   const deepLink = useRef(readDeepLink());
-  const [phase, setPhase] = useState<Phase>(() =>
-    deepLink.current || sessionStorage.getItem(SESSION_KEY) ? "desktop" : "boot",
-  );
+  const [phase, setPhase] = useState<Phase>(() => {
+    if (deepLink.current || sessionStorage.getItem(SESSION_KEY)) return "desktop";
+    try {
+      if (localStorage.getItem(VISITED_KEY)) return "lock";
+    } catch {
+      /* storage disabled */
+    }
+    return "boot";
+  });
   const [wm, dispatch] = useReducer(wmReducer, { windows: {}, order: [] });
   const [launching, setLaunching] = useState<AppId[]>([]);
   const [overlay, setOverlay] = useState<Overlay>(null);
@@ -328,7 +338,9 @@ export function OSProvider({ children }: { children: ReactNode }) {
   const [trashEmpty, setTrashEmpty] = useState(false);
   const noteId = useRef(1);
 
-  const isMobile = viewport.w < 768;
+  // Phones get the iOS home screen: narrow screens, and touch screens in landscape.
+  const [coarse] = useState(() => window.matchMedia("(pointer: coarse)").matches);
+  const isMobile = viewport.w < 768 || (coarse && Math.min(viewport.w, viewport.h) < 600);
   const dark = settings.appearance === "dark" || (settings.appearance === "auto" && systemDark);
 
   const workArea = useMemo<Rect>(() => {
@@ -488,6 +500,11 @@ export function OSProvider({ children }: { children: ReactNode }) {
   const welcomed = useRef(false);
   const unlock = useCallback(() => {
     sessionStorage.setItem(SESSION_KEY, "1");
+    try {
+      localStorage.setItem(VISITED_KEY, "1");
+    } catch {
+      /* storage disabled */
+    }
     setPhase("desktop");
     playSound("login", volumeRef.current);
   }, []);
@@ -501,6 +518,7 @@ export function OSProvider({ children }: { children: ReactNode }) {
   }, [closeAll]);
 
   // First arrival on the desktop: open deep-linked app (or About Me) and say hello.
+  // Phones land on the home screen instead, like a real iPhone.
   useEffect(() => {
     if (phase !== "desktop" || welcomed.current) return;
     welcomed.current = true;
@@ -508,15 +526,25 @@ export function OSProvider({ children }: { children: ReactNode }) {
     deepLink.current = null;
     // No cleanup on purpose: the ref guard makes this run once, even under
     // StrictMode's double effect invocation.
-    setTimeout(() => openApp(first ?? "about"), first ? 0 : 350);
+    const phone = mobileRef.current;
+    if (first || !phone) setTimeout(() => openApp(first ?? "about"), first ? 0 : 350);
     setTimeout(
       () =>
-        notify({
-          appId: "notes",
-          title: "Welcome to Triumph's Mac",
-          body: "Click the Dock to open apps, or press ⌘K to search. Click here for a quick tour.",
-          open: { app: "notes" },
-        }),
+        notify(
+          phone
+            ? {
+                appId: "notes",
+                title: "Welcome to Triumph's iPhone",
+                body: "Tap an app to open it. Swipe up from the bottom, or tap the bar, to go home.",
+                open: { app: "notes" },
+              }
+            : {
+                appId: "notes",
+                title: "Welcome to Triumph's Mac",
+                body: "Click the Dock to open apps, or press ⌘K to search. Click here for a quick tour.",
+                open: { app: "notes" },
+              },
+        ),
       1600,
     );
   }, [phase, openApp, notify]);
